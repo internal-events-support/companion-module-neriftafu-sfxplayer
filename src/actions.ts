@@ -218,6 +218,7 @@ export function getActions(instance: AudioPlayerInstance): CompanionActionDefini
 					id: 'live',
 					label: 'Only while it plays (don’t change the saved level)',
 					default: true,
+					disableAutoExpression: true,
 				},
 			],
 			callback: async (a) => {

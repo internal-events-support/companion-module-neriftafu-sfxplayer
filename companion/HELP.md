@@ -1,6 +1,6 @@
-## Audio Player
+## SFX Player
 
-Controls [Audio Player](https://github.com/internal-events-support/audio-player), a cue-based audio playback app for Windows: GO, cues, playlists and carts, with live feedback of what's playing.
+Controls [SFX Player](https://github.com/internal-events-support/sfx-player), a cue-based audio playback app for Windows: GO, cues, playlists and carts, with live feedback of what's playing.
 
 ### Setting up
 

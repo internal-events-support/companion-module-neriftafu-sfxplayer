@@ -11,7 +11,7 @@ import { variableDefinitions, variableValues } from './variables.js'
 const log = createModuleLogger('Main')
 
 /**
- * Companion connection for Audio Player.
+ * Companion connection for SFX Player.
  * Follows the app's state live over its event stream and sends commands to its HTTP API.
  */
 export default class AudioPlayerInstance extends InstanceBase<PlayerTypes> {

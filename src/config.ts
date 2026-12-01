@@ -22,7 +22,7 @@ export const getConfigFields = (): SomeCompanionConfigField[] => [
 		width: 12,
 		label: 'Connection',
 		value:
-			'Enter the address of the PC running Audio Player and its HTTP port (8140 unless you changed it in the app’s Settings → Remote control). ' +
+			'Enter the address of the PC running SFX Player and its HTTP port (8140 unless you changed it in the app’s Settings → Remote control). ' +
 			'If Companion runs on another machine, turn on “Allow other devices on the network” there, and give the passcode if one is set.',
 	},
 	{

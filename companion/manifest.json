@@ -1,0 +1,32 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "neriftafu-audioplayer",
+	"name": "neriftafu-audioplayer",
+	"shortname": "audioplayer",
+	"description": "Control Audio Player, a cue-based audio playback app: GO, cues, playlists, carts and what is playing",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/bitfocus/companion-module-neriftafu-audioplayer.git",
+	"bugs": "https://github.com/bitfocus/companion-module-neriftafu-audioplayer/issues",
+	"maintainers": [
+		{
+			"name": "nerif-tafu",
+			"url": "https://github.com/nerif-tafu"
+		},
+		{
+			"name": "Internal Events",
+			"url": "https://github.com/internal-events-support"
+		}
+	],
+	"legacyIds": [],
+	"runtime": {
+		"type": "node22",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../dist/index.js"
+	},
+	"manufacturer": "neriftafu",
+	"products": ["Audio Player"],
+	"keywords": ["Audio", "Playback", "Cue", "Theatre", "Sound", "QLab", "Software"]
+}

@@ -1,4 +1,4 @@
-# companion-module-neriftafu-audioplayer
+# companion-module-neriftafu-sfxplayer
 
 A [Bitfocus Companion](https://bitfocus.io/companion) module for [SFX Player](https://github.com/internal-events-support/sfx-player), a cue-based audio playback app for Windows.
 
@@ -6,7 +6,7 @@ It follows the app live over its HTTP event stream and sends commands to its HTT
 
 ## Installing
 
-Download the `.tgz` from the [latest release](https://github.com/internal-events-support/companion-module-neriftafu-audioplayer/releases/latest) and load it in Companion with **Modules → Import module package**.
+Download the `.tgz` from the [latest release](https://github.com/internal-events-support/companion-module-neriftafu-sfxplayer/releases/latest) and load it in Companion with **Modules → Import module package**.
 
 ## Developing
 

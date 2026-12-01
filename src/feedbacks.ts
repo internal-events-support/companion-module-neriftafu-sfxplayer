@@ -1,6 +1,6 @@
 import type { CompanionFeedbackDefinitions } from '@companion-module/base'
 import type { CueInfo } from './api.js'
-import type AudioPlayerInstance from './index.js'
+import type SfxPlayerInstance from './index.js'
 
 type Bool<T extends Record<string, unknown> = Record<string, never>> = { type: 'boolean'; options: T }
 
@@ -24,7 +24,7 @@ const AMBER = 0xb36b00
 const BLUE = 0x2f6fd0
 const RED = 0xcc0000
 
-export function getFeedbacks(instance: AudioPlayerInstance): CompanionFeedbackDefinitions<FeedbacksSchema> {
+export function getFeedbacks(instance: SfxPlayerInstance): CompanionFeedbackDefinitions<FeedbacksSchema> {
 	const s = () => instance.state
 	/** The cue a feedback names: a number, a name, or "playhead" (the standby cue). */
 	const find = (ref: unknown): CueInfo | undefined => {

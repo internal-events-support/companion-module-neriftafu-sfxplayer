@@ -1,5 +1,5 @@
 import type { CompanionActionDefinitions } from '@companion-module/base'
-import type AudioPlayerInstance from './index.js'
+import type SfxPlayerInstance from './index.js'
 import type { EmptyOptions } from './types.js'
 
 type CueVerb =
@@ -74,7 +74,7 @@ export function parseNumber(v: unknown, unit: 'db' | 's'): number | null {
 	return Number.isFinite(n) ? n : null
 }
 
-export function getActions(instance: AudioPlayerInstance): CompanionActionDefinitions<ActionsSchema> {
+export function getActions(instance: SfxPlayerInstance): CompanionActionDefinitions<ActionsSchema> {
 	const send = async (path: string[], args: unknown[] = []): Promise<void> => {
 		try {
 			await instance.sendCommand(path, args)

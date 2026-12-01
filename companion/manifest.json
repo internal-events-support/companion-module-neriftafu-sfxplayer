@@ -1,14 +1,14 @@
 {
 	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
 	"type": "connection",
-	"id": "neriftafu-audioplayer",
-	"name": "neriftafu-audioplayer",
-	"shortname": "audioplayer",
+	"id": "neriftafu-sfxplayer",
+	"name": "neriftafu-sfxplayer",
+	"shortname": "sfxplayer",
 	"description": "Control SFX Player, a cue-based sound effects and music playback app: GO, cues, playlists, carts and what is playing",
 	"version": "0.0.0",
 	"license": "MIT",
-	"repository": "git+https://github.com/bitfocus/companion-module-neriftafu-audioplayer.git",
-	"bugs": "https://github.com/bitfocus/companion-module-neriftafu-audioplayer/issues",
+	"repository": "git+https://github.com/bitfocus/companion-module-neriftafu-sfxplayer.git",
+	"bugs": "https://github.com/bitfocus/companion-module-neriftafu-sfxplayer/issues",
 	"maintainers": [
 		{
 			"name": "nerif-tafu",
@@ -19,7 +19,7 @@
 			"url": "https://github.com/internal-events-support"
 		}
 	],
-	"legacyIds": [],
+	"legacyIds": ["neriftafu-audioplayer"],
 	"runtime": {
 		"type": "node22",
 		"api": "nodejs-ipc",

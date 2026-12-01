@@ -1,7 +1,7 @@
 import { InstanceBase, InstanceStatus, createModuleLogger, type SomeCompanionConfigField } from '@companion-module/base'
 import { getActions } from './actions.js'
 import { PlayerApi, type PlayerState } from './api.js'
-import { type Config, defaultConfig, getConfigFields } from './config.js'
+import { type Config, defaultConfig, getConfigFields, type Secrets } from './config.js'
 import { getFeedbacks } from './feedbacks.js'
 import { getPresetDefinitions, presetStructure } from './presets.js'
 import type { PlayerTypes } from './types.js'
@@ -16,13 +16,15 @@ const log = createModuleLogger('Main')
  */
 export default class AudioPlayerInstance extends InstanceBase<PlayerTypes> {
 	config: Config = defaultConfig()
+	#secrets: Secrets = { passcode: '' }
 	/** The latest state from the app, or null while disconnected. */
 	state: PlayerState | null = null
 	#api: PlayerApi | null = null
 	#connected = false
 
-	async init(config: Config): Promise<void> {
+	async init(config: Config, _isFirstInit: boolean, secrets: Secrets): Promise<void> {
 		this.config = config
+		this.#secrets = secrets ?? { passcode: '' }
 		this.setActionDefinitions(getActions(this))
 		this.setFeedbackDefinitions(getFeedbacks(this))
 		this.setVariableDefinitions(variableDefinitions)
@@ -31,8 +33,9 @@ export default class AudioPlayerInstance extends InstanceBase<PlayerTypes> {
 		this.#connect()
 	}
 
-	async configUpdated(config: Config): Promise<void> {
+	async configUpdated(config: Config, secrets: Secrets): Promise<void> {
 		this.config = config
+		this.#secrets = secrets ?? { passcode: '' }
 		this.#updatePresets()
 		this.#connect()
 	}
@@ -46,8 +49,8 @@ export default class AudioPlayerInstance extends InstanceBase<PlayerTypes> {
 		return getConfigFields()
 	}
 
-	/** Sends a command to the app, e.g. `go` or `cue/5/start`. */
-	async sendCommand(path: string, args: unknown[] = []): Promise<void> {
+	/** Sends a command to the app, as path segments, e.g. `['go']` or `['cue', '5', 'start']`. */
+	async sendCommand(path: string[], args: unknown[] = []): Promise<void> {
 		if (!this.#api) throw new Error('Not configured')
 		await this.#api.command(path, args)
 	}
@@ -65,7 +68,7 @@ export default class AudioPlayerInstance extends InstanceBase<PlayerTypes> {
 		}
 
 		this.updateStatus(InstanceStatus.Connecting)
-		this.#api = new PlayerApi(host, port, String(this.config.passcode ?? '').trim(), {
+		this.#api = new PlayerApi(host, port, String(this.#secrets.passcode ?? '').trim(), {
 			connected: () => {
 				log.info(`Connected to ${host}:${port}`)
 				this.#connected = true
@@ -75,6 +78,13 @@ export default class AudioPlayerInstance extends InstanceBase<PlayerTypes> {
 				if (this.#connected) log.warn(`Lost connection to the app: ${reason}`)
 				this.#setDisconnected()
 				this.updateStatus(InstanceStatus.ConnectionFailure, reason)
+			},
+			refused: () => {
+				this.#setDisconnected()
+				this.updateStatus(
+					InstanceStatus.AuthenticationFailure,
+					'Wrong or missing passcode: set it in this connection’s settings',
+				)
 			},
 			state: (state) => {
 				const hadProblems = !!this.state?.problems

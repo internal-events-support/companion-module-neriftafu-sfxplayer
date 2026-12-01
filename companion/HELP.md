@@ -22,14 +22,14 @@ The connection follows the app live, so buttons and variables update as soon as 
 - **Cue: set main level:** in dB, either only while it plays or saved in the show.
 - **Show a cue list or cart**, **Always audition**, and **Save the show**.
 
-Anywhere a cue is asked for, you can use its number or its name. You can also use `selected`, `playhead` or `active`.
+Anywhere a cue is asked for, you can use its number or its name. Actions also take `selected`, `playhead` (the standby cue) or `active` (every playing cue). Feedbacks take `playhead`, and the playing and paused feedbacks take `active` for any cue.
 
 ### Feedbacks
 
 - **Something is playing** and **Something is paused**.
-- **Cue is playing**, **Cue is paused** and **Cue is on standby**.
+- **Cue is playing**, **Cue is paused** and **Cue is on standby**. Standby only applies to the cue list shown in the app.
 - **Always audition is on**.
-- **Cue list or cart is shown**.
+- **Cue list or cart is shown**, by name or position.
 - **The show has problems** and **The show has unsaved changes**.
 - **Playhead is at the end of the list**.
 

@@ -68,7 +68,14 @@ export interface ApiEvents {
 	connected: () => void
 	/** The live connection dropped or couldn't be made; it will retry on its own. */
 	disconnected: (reason: string) => void
+	/** The app refused the passcode. It doesn't retry until the connection settings change. */
+	refused: () => void
 }
+
+/** The app sends something at least every 15 s; this long with nothing means the connection is dead. */
+const SILENCE_MS = 40_000
+
+class PasscodeRefused extends Error {}
 
 /**
  * Talks to the app's HTTP API. State is followed live through the Server-Sent Events stream at /api/events,
@@ -90,7 +97,13 @@ export class PlayerApi {
 	}
 
 	#headers(extra: Record<string, string> = {}): Record<string, string> {
-		return this.#passcode ? { ...extra, 'X-Passcode': this.#passcode } : extra
+		// A header can only carry Latin-1; any other passcode goes in the address instead (see #url).
+		return this.#passcode && LATIN1.test(this.#passcode) ? { ...extra, 'X-Passcode': this.#passcode } : extra
+	}
+
+	#url(path: string): string {
+		const url = `${this.#baseUrl}/api/${path}`
+		return this.#passcode && !LATIN1.test(this.#passcode) ? `${url}?code=${encodeURIComponent(this.#passcode)}` : url
 	}
 
 	start(): void {
@@ -106,9 +119,12 @@ export class PlayerApi {
 		this.#abort = null
 	}
 
-	/** Sends a command such as `go` or `cue/5/start`. Throws with the app's message if it can't be done. */
-	async command(path: string, args: unknown[] = []): Promise<unknown> {
-		const response = await fetch(`${this.#baseUrl}/api/${path.split('/').map(encodeURIComponent).join('/')}`, {
+	/**
+	 * Sends a command, given as path segments such as `['go']` or `['cue', '5', 'start']`. Each segment is encoded
+	 * on its own, so a cue named `Act 1/Scene 2` stays one segment. Throws with the app's message if it can't be done.
+	 */
+	async command(path: string[], args: unknown[] = []): Promise<unknown> {
+		const response = await fetch(this.#url(path.map(encodeURIComponent).join('/')), {
 			method: 'POST',
 			headers: this.#headers(args.length ? { 'Content-Type': 'application/json' } : {}),
 			body: args.length ? JSON.stringify(args) : undefined,
@@ -128,22 +144,30 @@ export class PlayerApi {
 		if (this.#stopped) return
 		const abort = new AbortController()
 		this.#abort = abort
+		// A connection that goes quiet without closing (a pulled cable, a sleeping laptop) is given up on.
+		let silence: ReturnType<typeof setTimeout> | null = null
+		const quiet = () => {
+			if (silence) clearTimeout(silence)
+			silence = setTimeout(() => abort.abort(new Silence()), SILENCE_MS)
+		}
 		try {
-			const response = await fetch(`${this.#baseUrl}/api/events`, {
+			const response = await fetch(this.#url('events'), {
 				headers: this.#headers({ Accept: 'text/event-stream' }),
 				signal: abort.signal,
 			})
-			if (response.status === 401) throw new Error('Wrong passcode (set it in this connection’s settings)')
+			if (response.status === 401) throw new PasscodeRefused()
 			if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`)
 
 			this.#retryDelay = 1000
 			this.#events.connected()
+			quiet()
 
 			const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
 			let buffer = ''
 			for (;;) {
 				const { value, done } = await reader.read()
 				if (done) break
+				quiet()
 				buffer += value.replace(/\r\n/g, '\n')
 				let end: number
 				while ((end = buffer.indexOf('\n\n')) >= 0) {
@@ -159,8 +183,16 @@ export class PlayerApi {
 			}
 			throw new Error('The app closed the connection')
 		} catch (err) {
-			if (this.#stopped || abort.signal.aborted) return
-			const reason = describeError(err)
+			if (silence) clearTimeout(silence)
+			const silent = abort.signal.reason instanceof Silence
+			// Always close this connection before another one is made.
+			if (!abort.signal.aborted) abort.abort()
+			if (this.#stopped) return
+			if (err instanceof PasscodeRefused) {
+				this.#events.refused()
+				return
+			}
+			const reason = silent ? abort.signal.reason.message : describeError(err)
 			log.debug(`Event stream ended: ${reason}`)
 			this.#events.disconnected(reason)
 			this.#retryTimer = setTimeout(() => void this.#connect(), this.#retryDelay)
@@ -169,11 +201,30 @@ export class PlayerApi {
 	}
 
 	#handleData(data: string): void {
+		let state: PlayerState
 		try {
-			this.#events.state(JSON.parse(data) as PlayerState)
+			state = JSON.parse(data) as PlayerState
 		} catch (err) {
 			log.warn(`Ignoring malformed state from the app: ${describeError(err)}`)
+			return
 		}
+		// The app sends an empty state while it's still starting up.
+		if (!state || state.app !== 'audio-player' || !state.list) return
+		try {
+			this.#events.state(state)
+		} catch (err) {
+			log.warn(`Couldn't use the app's state: ${describeError(err)}`)
+		}
+	}
+}
+
+/** Whether an HTTP header can carry this text (Latin-1 only). */
+const LATIN1 = { test: (text: string): boolean => [...text].every((ch) => ch.charCodeAt(0) < 256) }
+
+/** The reason a connection that went quiet is closed. */
+class Silence extends Error {
+	constructor() {
+		super('The app stopped answering')
 	}
 }
 

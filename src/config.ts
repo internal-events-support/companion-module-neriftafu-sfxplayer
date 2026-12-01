@@ -1,16 +1,18 @@
-import { Regex, type JsonValue, type SomeCompanionConfigField } from '@companion-module/base'
+import { Regex, type SomeCompanionConfigField } from '@companion-module/base'
 
-export interface Config {
+export type Config = {
 	host: string
 	port: number
+}
+
+/** Kept in Companion's secrets store, not with the rest of the connection settings. */
+export type Secrets = {
 	passcode: string
-	[key: string]: JsonValue
 }
 
 export const defaultConfig = (): Config => ({
 	host: '127.0.0.1',
 	port: 8140,
-	passcode: '',
 })
 
 export const getConfigFields = (): SomeCompanionConfigField[] => [
@@ -41,7 +43,7 @@ export const getConfigFields = (): SomeCompanionConfigField[] => [
 		max: 65535,
 	},
 	{
-		type: 'textinput',
+		type: 'secret-text',
 		id: 'passcode',
 		label: 'Passcode (if set)',
 		width: 3,

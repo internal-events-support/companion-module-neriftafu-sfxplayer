@@ -59,7 +59,7 @@ export function variableValues(state: PlayerState | null, connected: boolean): V
 	const values: Record<string, string | number | boolean> = {
 		connected,
 		show: state?.show ?? '',
-		list: state?.list.name ?? '',
+		list: state?.list?.name ?? '',
 		standby_number: state?.playhead?.number ?? '',
 		standby_name: state?.playhead?.name ?? '',
 		standby_label: state?.playhead?.label ?? (state && state.list.kind !== 'cart' ? 'End of list' : ''),

@@ -1,7 +1,7 @@
 {
 	"name": "neriftafu-sfxplayer",
 	"version": "1.0.0",
-	"main": "dist/index.js",
+	"main": "dist/main.js",
 	"type": "module",
 	"scripts": {
 		"postinstall": "husky",

@@ -1,10 +1,11 @@
 import type { CompanionActionDefinitions } from '@companion-module/base'
-import type SfxPlayerInstance from './index.js'
+import type SfxPlayerInstance from './main.js'
 import type { EmptyOptions } from './types.js'
 
 type CueVerb =
 	| 'start'
 	| 'stop'
+	| 'hardStop'
 	| 'panic'
 	| 'pause'
 	| 'resume'
@@ -38,8 +39,9 @@ export type ActionsSchema = {
 
 const CUE_VERBS: { id: CueVerb; label: string }[] = [
 	{ id: 'start', label: 'Start (or its second trigger, if it’s playing)' },
-	{ id: 'stop', label: 'Stop' },
-	{ id: 'panic', label: 'Fade out and stop' },
+	{ id: 'stop', label: 'Stop (fades out over the stop fade time; again to stop at once)' },
+	{ id: 'hardStop', label: 'Stop at once' },
+	{ id: 'panic', label: 'Fade out over the panic time and stop' },
 	{ id: 'togglePause', label: 'Pause / resume' },
 	{ id: 'pause', label: 'Pause' },
 	{ id: 'resume', label: 'Resume' },

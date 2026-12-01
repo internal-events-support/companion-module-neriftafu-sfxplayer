@@ -1,6 +1,6 @@
 import type { CompanionFeedbackDefinitions } from '@companion-module/base'
 import type { CueInfo } from './api.js'
-import type SfxPlayerInstance from './index.js'
+import type SfxPlayerInstance from './main.js'
 
 type Bool<T extends Record<string, unknown> = Record<string, never>> = { type: 'boolean'; options: T }
 

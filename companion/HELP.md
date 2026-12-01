@@ -18,7 +18,7 @@ The connection follows the app live, so buttons and variables update as soon as 
   - **Pause all**, **Resume all**, and **Pause / resume all**.
   - **Reset**.
 - **The playhead:** **Move the playhead** (one cue or one sequence) and **Put the playhead on a cue**.
-- **Cue: start, stop, pause…:** controls one cue by its number without moving the playhead. It can start, stop, fade out, pause/resume, preview, audition, load or devamp the cue, or skip a playing playlist to its next or previous cue.
+- **Cue: start, stop, pause…:** controls one cue by its number without moving the playhead. It can start the cue, stop it (fading out over the app's stop fade time, or again to stop at once), stop it at once, fade it out over the panic time, pause/resume, preview, audition, load or devamp it, or skip a playing playlist to its next or previous cue.
 - **Cue: set main level:** in dB, either only while it plays or saved in the show.
 - **Show a cue list or cart**, **Always audition**, and **Save the show**.
 
